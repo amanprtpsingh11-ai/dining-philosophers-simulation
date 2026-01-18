@@ -1,0 +1,15 @@
+# Artifacts and temporary files
+.DS_Store
+*.log
+node_modules/
+.env
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Browser testing artifacts
+*.webp
+.system_generated/

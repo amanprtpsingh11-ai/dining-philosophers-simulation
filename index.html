@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dining Philosophers Problem - Solving Deadlock and Starvation in Concurrent Systems using Resource Hierarchy and Chandy-Misra Solutions">
+    <meta name="keywords" content="Operating Systems, Dining Philosophers, Deadlock, Synchronization, Multithreading, Resource Hierarchy, Chandy-Misra">
+    <title>Dining Philosophers Problem – Resource Hierarchy & Chandy-Misra Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <div class="nav-brand">🍴 Dining Philosophers</div>
+            <ul class="nav-menu">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#problem">Problem</a></li>
+                <li><a href="#solutions">Solutions</a></li>
+                <li><a href="#comparison">Comparison</a></li>
+                <li><a href="#concepts">Concepts</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="gradient-text">Dining Philosophers Problem</span>
+                </h1>
+                <h2 class="hero-subtitle">Solving Deadlock and Starvation in Concurrent Systems</h2>
+                <p class="hero-description">
+                    This project simulates classical OS synchronization problems using multithreading and visualization,
+                    demonstrating two elegant solutions: Resource Hierarchy and Chandy-Misra Distributed Algorithm.
+                </p>
+                <a href="#problem" class="cta-button">Explore the Problem →</a>
+            </div>
+            <div class="hero-visual">
+                <div class="philosophers-circle" id="hero-philosophers">
+                    <div class="philosopher" data-id="0">
+                        <div class="philosopher-icon">🧑‍🎓</div>
+                        <div class="philosopher-label">P0</div>
+                    </div>
+                    <div class="fork" data-id="0">🍴</div>
+                    <div class="philosopher" data-id="1">
+                        <div class="philosopher-icon">👨‍💼</div>
+                        <div class="philosopher-label">P1</div>
+                    </div>
+                    <div class="fork" data-id="1">🍴</div>
+                    <div class="philosopher" data-id="2">
+                        <div class="philosopher-icon">👩‍🔬</div>
+                        <div class="philosopher-label">P2</div>
+                    </div>
+                    <div class="fork" data-id="2">🍴</div>
+                    <div class="philosopher" data-id="3">
+                        <div class="philosopher-icon">🧑‍💻</div>
+                        <div class="philosopher-label">P3</div>
+                    </div>
+                    <div class="fork" data-id="3">🍴</div>
+                    <div class="philosopher" data-id="4">
+                        <div class="philosopher-icon">👩‍🏫</div>
+                        <div class="philosopher-label">P4</div>
+                    </div>
+                    <div class="fork" data-id="4">🍴</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Overview -->
+    <section class="section" id="problem">
+        <div class="container">
+            <h2 class="section-title">Problem Overview</h2>
+            <div class="content-grid">
+                <div class="content-main">
+                    <h3>The Dining Philosophers Problem</h3>
+                    <p>
+                        Five philosophers sit around a circular table, each with a plate of spaghetti. 
+                        Between each pair of philosophers lies a single fork. To eat, a philosopher must 
+                        acquire both the fork to their left and the fork to their right.
+                    </p>
+                    <p>
+                        Each philosopher alternates between three states: <strong>thinking</strong>, 
+                        <strong>hungry</strong>, and <strong>eating</strong>. The challenge is to design 
+                        a protocol that prevents deadlock and starvation while ensuring mutual exclusion.
+                    </p>
+                </div>
+                <div class="glossary-cards">
+                    <div class="glossary-card">
+                        <div class="glossary-icon">🔒</div>
+                        <h4>Deadlock</h4>
+                        <p>A situation where all philosophers hold one fork and wait indefinitely for the other, creating a circular wait condition.</p>
+                    </div>
+                    <div class="glossary-card">
+                        <div class="glossary-icon">⏳</div>
+                        <h4>Starvation</h4>
+                        <p>When a philosopher is perpetually denied access to resources and never gets to eat, despite resources being available.</p>
+                    </div>
+                    <div class="glossary-card">
+                        <div class="glossary-icon">🚫</div>
+                        <h4>Mutual Exclusion</h4>
+                        <p>Only one philosopher can use a fork at any given time, ensuring exclusive access to shared resources.</p>
+                    </div>
+                    <div class="glossary-card">
+                        <div class="glossary-icon">🔄</div>
+                        <h4>Circular Wait</h4>
+                        <p>A cyclic dependency where each philosopher waits for a resource held by the next philosopher in the chain.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="diagram-container">
+                <h3>Circular Table Visualization</h3>
+                <div class="table-diagram" id="problem-diagram">
+                    <svg viewBox="0 0 400 400" class="table-svg">
+                        <circle cx="200" cy="200" r="120" fill="none" stroke="#14b8a6" stroke-width="2" stroke-dasharray="5,5"/>
+                        <circle cx="200" cy="200" r="80" fill="#1e3a8a" opacity="0.1"/>
+                        <text x="200" y="205" text-anchor="middle" fill="#64748b" font-size="14">Dining Table</text>
+                    </svg>
+                    <div class="table-philosophers" id="table-philosophers"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Real-World Problem -->
+    <section class="section bg-gradient" id="real-world">
+        <div class="container">
+            <h2 class="section-title">What Problem Does This Solve?</h2>
+            <div class="problem-explanation">
+                <div class="problem-card">
+                    <h3>🚨 How Deadlock Occurs</h3>
+                    <p>
+                        In a naive implementation, if all philosophers simultaneously pick up their left fork, 
+                        they will all wait indefinitely for their right fork. This creates a <strong>deadlock</strong> 
+                        where no progress can be made.
+                    </p>
+                    <div class="code-block">
+                        <code>
+// Naive approach - CAUSES DEADLOCK!
+while (true) {
+    think();
+    pickup(left_fork);   // All pick up left
+    pickup(right_fork);  // All wait forever
+    eat();
+    putdown(forks);
+}
+                        </code>
+                    </div>
+                </div>
+                
+                <div class="problem-card">
+                    <h3>💡 Why Resource Contention Matters</h3>
+                    <p>
+                        Resource contention is critical in operating systems because it directly impacts:
+                    </p>
+                    <ul>
+                        <li><strong>System Performance:</strong> Deadlocks halt progress entirely</li>
+                        <li><strong>Fairness:</strong> Starvation prevents equal resource access</li>
+                        <li><strong>Reliability:</strong> Poor synchronization causes system failures</li>
+                        <li><strong>Scalability:</strong> Inefficient protocols limit concurrent operations</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="analogies">
+                <h3>Real-World Analogies</h3>
+                <div class="analogy-grid">
+                    <div class="analogy-card">
+                        <div class="analogy-icon">⚙️</div>
+                        <h4>CPU Scheduling</h4>
+                        <p>Multiple processes competing for CPU time and shared memory resources</p>
+                    </div>
+                    <div class="analogy-card">
+                        <div class="analogy-icon">💾</div>
+                        <h4>Database Locks</h4>
+                        <p>Transactions waiting for exclusive access to database records</p>
+                    </div>
+                    <div class="analogy-card">
+                        <div class="analogy-icon">🌐</div>
+                        <h4>Network Resources</h4>
+                        <p>Bandwidth allocation among competing network connections</p>
+                    </div>
+                    <div class="analogy-card">
+                        <div class="analogy-icon">🔧</div>
+                        <h4>Memory Management</h4>
+                        <p>Processes requesting and releasing memory pages</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution 1: Resource Hierarchy -->
+    <section class="section" id="solution-hierarchy">
+        <div class="container">
+            <h2 class="section-title">Solution 1: Resource Hierarchy Approach</h2>
+            
+            <div class="solution-content">
+                <div class="solution-explanation">
+                    <h3>Fixed Ordering of Resources</h3>
+                    <p>
+                        The Resource Hierarchy solution assigns a unique number to each fork (0-4). 
+                        Philosophers always pick up the <strong>lower-numbered fork first</strong>, then the 
+                        higher-numbered fork. This breaks the circular wait condition.
+                    </p>
+                    
+                    <div class="key-insight">
+                        <strong>Key Insight:</strong> By enforcing a global ordering on resource acquisition, 
+                        we eliminate the possibility of circular wait, thus preventing deadlock.
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <h4>Pseudocode</h4>
+                    <code>
+// Resource Hierarchy Solution
+philosopher(id):
+    left_fork = id
+    right_fork = (id + 1) % 5
+    
+    while (true):
+        think()
+        
+        // Always pick up lower-numbered fork first
+        first = min(left_fork, right_fork)
+        second = max(left_fork, right_fork)
+        
+        acquire(fork[first])
+        acquire(fork[second])
+        
+        eat()
+        
+        release(fork[second])
+        release(fork[first])
+                    </code>
+                </div>
+            </div>
+
+            <div class="visualization-container">
+                <h3>Step-by-Step Visualization</h3>
+                <div class="simulation-controls">
+                    <button class="sim-button" id="hierarchy-start">▶ Start</button>
+                    <button class="sim-button" id="hierarchy-pause">⏸ Pause</button>
+                    <button class="sim-button" id="hierarchy-reset">↻ Reset</button>
+                </div>
+                <div class="hierarchy-sim" id="hierarchy-simulation">
+                    <div class="sim-philosophers-circle">
+                        <div class="sim-philosopher" data-state="thinking" data-id="0">
+                            <div class="sim-icon">🧑‍🎓</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="sim-forks">Forks: 0, 1</div>
+                        </div>
+                        <div class="sim-philosopher" data-state="thinking" data-id="1">
+                            <div class="sim-icon">👨‍💼</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="sim-forks">Forks: 1, 2</div>
+                        </div>
+                        <div class="sim-philosopher" data-state="thinking" data-id="2">
+                            <div class="sim-icon">👩‍🔬</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="sim-forks">Forks: 2, 3</div>
+                        </div>
+                        <div class="sim-philosopher" data-state="thinking" data-id="3">
+                            <div class="sim-icon">🧑‍💻</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="sim-forks">Forks: 3, 4</div>
+                        </div>
+                        <div class="sim-philosopher" data-state="thinking" data-id="4">
+                            <div class="sim-icon">👩‍🏫</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="sim-forks">Forks: 0, 4</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4>How Circular Wait is Eliminated</h4>
+                    <p>
+                        Notice that Philosopher 4 picks up fork 0 before fork 4 (lower number first). 
+                        This means at least one philosopher will always be able to acquire both forks, 
+                        preventing the circular wait condition that causes deadlock.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution 2: Chandy-Misra -->
+    <section class="section bg-gradient" id="solution-chandy">
+        <div class="container">
+            <h2 class="section-title">Solution 2: Chandy-Misra Distributed Algorithm</h2>
+            
+            <div class="solution-content">
+                <div class="solution-explanation">
+                    <h3>Fork Tokens with Clean and Dirty States</h3>
+                    <p>
+                        The Chandy-Misra algorithm uses a <strong>token-based approach</strong> where each fork 
+                        is represented by a token that can be in one of two states: <strong>clean</strong> or 
+                        <strong>dirty</strong>. Philosophers communicate via messages to request and receive forks.
+                    </p>
+                    
+                    <div class="token-states">
+                        <div class="token-card clean">
+                            <div class="token-icon">✨</div>
+                            <h4>Clean Fork</h4>
+                            <p>Recently used and must be sent when requested</p>
+                        </div>
+                        <div class="token-card dirty">
+                            <div class="token-icon">🔧</div>
+                            <h4>Dirty Fork</h4>
+                            <p>Can be kept until philosopher wants to eat</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="code-block">
+                    <h4>Message-Based Protocol</h4>
+                    <code>
+// Chandy-Misra Algorithm
+philosopher(id):
+    while (true):
+        think()
+        
+        // Request missing forks
+        for each missing_fork:
+            send REQUEST to neighbor
+        
+        // Wait for both forks
+        wait_until(have_both_forks())
+        
+        eat()
+        
+        // Mark forks as dirty after eating
+        mark_forks_dirty()
+        
+        // Send forks to waiting neighbors
+        for each fork with pending_request:
+            clean_fork()
+            send fork to requester
+                    </code>
+                </div>
+            </div>
+
+            <div class="visualization-container">
+                <h3>Token Passing Visualization</h3>
+                <div class="simulation-controls">
+                    <button class="sim-button" id="chandy-start">▶ Start</button>
+                    <button class="sim-button" id="chandy-pause">⏸ Pause</button>
+                    <button class="sim-button" id="chandy-reset">↻ Reset</button>
+                </div>
+                <div class="chandy-sim" id="chandy-simulation">
+                    <div class="sim-philosophers-circle">
+                        <div class="chandy-philosopher" data-id="0">
+                            <div class="sim-icon">🧑‍🎓</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="token-status">
+                                <span class="token dirty">Fork 0: Dirty</span>
+                            </div>
+                        </div>
+                        <div class="chandy-philosopher" data-id="1">
+                            <div class="sim-icon">👨‍💼</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="token-status">
+                                <span class="token dirty">Fork 1: Dirty</span>
+                            </div>
+                        </div>
+                        <div class="chandy-philosopher" data-id="2">
+                            <div class="sim-icon">👩‍🔬</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="token-status">
+                                <span class="token dirty">Fork 2: Dirty</span>
+                            </div>
+                        </div>
+                        <div class="chandy-philosopher" data-id="3">
+                            <div class="sim-icon">🧑‍💻</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="token-status">
+                                <span class="token dirty">Fork 3: Dirty</span>
+                            </div>
+                        </div>
+                        <div class="chandy-philosopher" data-id="4">
+                            <div class="sim-icon">👩‍🏫</div>
+                            <div class="sim-state">Thinking</div>
+                            <div class="token-status">
+                                <span class="token dirty">Fork 4: Dirty</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="message-log" id="message-log">
+                        <h4>Message Log</h4>
+                        <div class="log-content"></div>
+                    </div>
+                </div>
+                
+                <div class="explanation-box">
+                    <h4>Fairness and Starvation Avoidance</h4>
+                    <p>
+                        The Chandy-Misra algorithm <strong>guarantees fairness</strong> because clean forks 
+                        must be sent when requested. This ensures that no philosopher can hoard resources 
+                        indefinitely, preventing starvation. The dirty/clean mechanism provides a natural 
+                        priority system that balances resource access.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture & Implementation -->
+    <section class="section" id="architecture">
+        <div class="container">
+            <h2 class="section-title">Architecture & Implementation</h2>
+            
+            <div class="architecture-content">
+                <div class="arch-explanation">
+                    <h3>System Architecture</h3>
+                    <p>
+                        The implementation uses a multi-threaded architecture where each philosopher runs 
+                        as an independent thread, and forks are protected by mutex locks and condition variables.
+                    </p>
+                </div>
+
+                <div class="architecture-diagram">
+                    <div class="mermaid-container">
+                        <svg viewBox="0 0 800 500" class="arch-svg">
+                            <!-- Main components -->
+                            <g id="philosophers-layer">
+                                <rect x="50" y="50" width="150" height="80" rx="10" fill="#1e3a8a" opacity="0.8"/>
+                                <text x="125" y="85" text-anchor="middle" fill="white" font-weight="bold">Philosopher</text>
+                                <text x="125" y="105" text-anchor="middle" fill="white" font-size="12">Threads (5)</text>
+                            </g>
+                            
+                            <g id="forks-layer">
+                                <rect x="325" y="50" width="150" height="80" rx="10" fill="#14b8a6" opacity="0.8"/>
+                                <text x="400" y="85" text-anchor="middle" fill="white" font-weight="bold">Fork Objects</text>
+                                <text x="400" y="105" text-anchor="middle" fill="white" font-size="12">Mutex Locks (5)</text>
+                            </g>
+                            
+                            <g id="state-layer">
+                                <rect x="600" y="50" width="150" height="80" rx="10" fill="#f59e0b" opacity="0.8"/>
+                                <text x="675" y="85" text-anchor="middle" fill="white" font-weight="bold">State Manager</text>
+                                <text x="675" y="105" text-anchor="middle" fill="white" font-size="12">Synchronization</text>
+                            </g>
+                            
+                            <!-- Connections -->
+                            <line x1="200" y1="90" x2="325" y2="90" stroke="#64748b" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <line x1="475" y1="90" x2="600" y2="90" stroke="#64748b" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            
+                            <!-- Lower layer -->
+                            <g id="sync-primitives">
+                                <rect x="150" y="250" width="200" height="80" rx="10" fill="#8b5cf6" opacity="0.8"/>
+                                <text x="250" y="285" text-anchor="middle" fill="white" font-weight="bold">Condition Variables</text>
+                                <text x="250" y="305" text-anchor="middle" fill="white" font-size="12">Wait/Notify</text>
+                            </g>
+                            
+                            <g id="thread-pool">
+                                <rect x="450" y="250" width="200" height="80" rx="10" fill="#ec4899" opacity="0.8"/>
+                                <text x="550" y="285" text-anchor="middle" fill="white" font-weight="bold">Thread Pool</text>
+                                <text x="550" y="305" text-anchor="middle" fill="white" font-size="12">Execution Context</text>
+                            </g>
+                            
+                            <!-- Arrow marker definition -->
+                            <defs>
+                                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                    <polygon points="0 0, 10 3, 0 6" fill="#64748b"/>
+                                </marker>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="implementation-details">
+                    <div class="detail-card">
+                        <h4>🧵 Thread-Based Execution</h4>
+                        <p>Each philosopher runs as an independent thread, simulating concurrent execution in an operating system.</p>
+                    </div>
+                    <div class="detail-card">
+                        <h4>🔒 Fork Implementation</h4>
+                        <p>Forks are implemented using mutex locks to ensure mutual exclusion and prevent race conditions.</p>
+                    </div>
+                    <div class="detail-card">
+                        <h4>📊 State Management</h4>
+                        <p>Philosopher states (Thinking, Hungry, Eating) are tracked and synchronized using condition variables.</p>
+                    </div>
+                    <div class="detail-card">
+                        <h4>⚡ Synchronization Primitives</h4>
+                        <p>Uses locks, semaphores, and condition variables for proper thread synchronization.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section class="section bg-gradient" id="comparison">
+        <div class="container">
+            <h2 class="section-title">Solution Comparison</h2>
+            
+            <div class="comparison-table-container">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Criteria</th>
+                            <th>Resource Hierarchy</th>
+                            <th>Chandy-Misra</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Deadlock Prevention</strong></td>
+                            <td><span class="badge success">✅ Yes</span><br><small>Via fork ordering</small></td>
+                            <td><span class="badge success">✅ Yes</span><br><small>Via token protocol</small></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Starvation Prevention</strong></td>
+                            <td><span class="badge warning">⚠️ Possible</span><br><small>Not guaranteed</small></td>
+                            <td><span class="badge success">✅ Guaranteed</span><br><small>Fair token passing</small></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fairness</strong></td>
+                            <td><span class="badge warning">⚠️ Not Guaranteed</span><br><small>Some may eat more</small></td>
+                            <td><span class="badge success">✅ Guaranteed</span><br><small>Equal opportunity</small></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Implementation Complexity</strong></td>
+                            <td><span class="badge success">🟢 Low</span><br><small>Simple ordering logic</small></td>
+                            <td><span class="badge info">🟡 Medium</span><br><small>Message passing required</small></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Scalability</strong></td>
+                            <td><span class="badge success">🟢 Excellent</span><br><small>O(1) overhead</small></td>
+                            <td><span class="badge info">🟡 Good</span><br><small>Message overhead</small></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Distributed Systems</strong></td>
+                            <td><span class="badge error">❌ No</span><br><small>Requires global ordering</small></td>
+                            <td><span class="badge success">✅ Yes</span><br><small>Designed for distribution</small></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Best Use Case</strong></td>
+                            <td>Centralized systems with simple resource management</td>
+                            <td>Distributed systems requiring fairness guarantees</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="comparison-summary">
+                <div class="summary-card">
+                    <h3>Resource Hierarchy</h3>
+                    <p><strong>Strengths:</strong> Simple to implement, low overhead, excellent for centralized systems</p>
+                    <p><strong>Weaknesses:</strong> No fairness guarantee, potential for starvation</p>
+                </div>
+                <div class="summary-card">
+                    <h3>Chandy-Misra</h3>
+                    <p><strong>Strengths:</strong> Guaranteed fairness, no starvation, works in distributed systems</p>
+                    <p><strong>Weaknesses:</strong> More complex, message passing overhead</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visualization & Output -->
+    <section class="section" id="visualization">
+        <div class="container">
+            <h2 class="section-title">Visualization & Output</h2>
+            
+            <div class="viz-content">
+                <div class="viz-description">
+                    <h3>Interactive Simulation</h3>
+                    <p>
+                        The simulation provides real-time visualization of philosopher states, fork availability, 
+                        and system statistics. Color coding makes it easy to understand the current state of the system.
+                    </p>
+                </div>
+
+                <div class="color-legend">
+                    <h4>State Color Coding</h4>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="color-box thinking"></div>
+                            <span>Thinking (Gray)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="color-box hungry"></div>
+                            <span>Hungry (Yellow)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="color-box eating"></div>
+                            <span>Eating (Green)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="color-box available"></div>
+                            <span>Fork Available (Blue)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="color-box in-use"></div>
+                            <span>Fork In Use (Red)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-panel">
+                    <h4>System Statistics</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-meals">0</div>
+                            <div class="stat-label">Total Meals</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="avg-wait">0ms</div>
+                            <div class="stat-label">Avg Wait Time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="deadlocks">0</div>
+                            <div class="stat-label">Deadlocks</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="fairness">100%</div>
+                            <div class="stat-label">Fairness Index</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key OS Concepts -->
+    <section class="section bg-gradient" id="concepts">
+        <div class="container">
+            <h2 class="section-title">Key OS Concepts Demonstrated</h2>
+            
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <div class="concept-icon">🧵</div>
+                    <h3>Multithreading</h3>
+                    <p>
+                        Each philosopher runs as an independent thread, demonstrating concurrent execution 
+                        and the challenges of managing multiple threads of execution.
+                    </p>
+                    <ul>
+                        <li>Thread creation and lifecycle</li>
+                        <li>Concurrent execution patterns</li>
+                        <li>Thread scheduling and context switching</li>
+                    </ul>
+                </div>
+
+                <div class="concept-card">
+                    <div class="concept-icon">🔒</div>
+                    <h3>Synchronization</h3>
+                    <p>
+                        Proper use of locks, mutexes, and condition variables to coordinate access 
+                        to shared resources and prevent race conditions.
+                    </p>
+                    <ul>
+                        <li>Mutex locks for mutual exclusion</li>
+                        <li>Condition variables for signaling</li>
+                        <li>Critical section management</li>
+                    </ul>
+                </div>
+
+                <div class="concept-card">
+                    <div class="concept-icon">🚫</div>
+                    <h3>Deadlock Avoidance</h3>
+                    <p>
+                        Two distinct strategies for preventing deadlock: resource ordering and 
+                        distributed token-based protocols.
+                    </p>
+                    <ul>
+                        <li>Breaking circular wait conditions</li>
+                        <li>Resource allocation strategies</li>
+                        <li>Deadlock detection and prevention</li>
+                    </ul>
+                </div>
+
+                <div class="concept-card">
+                    <div class="concept-icon">🌐</div>
+                    <h3>Distributed Algorithms</h3>
+                    <p>
+                        The Chandy-Misra solution demonstrates message-passing and distributed 
+                        coordination without centralized control.
+                    </p>
+                    <ul>
+                        <li>Message-based communication</li>
+                        <li>Distributed state management</li>
+                        <li>Decentralized decision making</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Learning Outcomes -->
+    <section class="section" id="learning">
+        <div class="container">
+            <h2 class="section-title">Learning Outcomes</h2>
+            
+            <div class="learning-content">
+                <div class="outcome-section">
+                    <h3>What Students Understand After This Project</h3>
+                    <div class="outcomes-grid">
+                        <div class="outcome-card">
+                            <div class="outcome-number">1</div>
+                            <h4>Classical Synchronization Problems</h4>
+                            <p>Deep understanding of the Dining Philosophers Problem and its significance in concurrent programming</p>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-number">2</div>
+                            <h4>Deadlock Conditions</h4>
+                            <p>Ability to identify and prevent the four necessary conditions for deadlock (mutual exclusion, hold and wait, no preemption, circular wait)</p>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-number">3</div>
+                            <h4>Synchronization Mechanisms</h4>
+                            <p>Practical experience with locks, semaphores, and condition variables for thread coordination</p>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-number">4</div>
+                            <h4>Algorithm Design</h4>
+                            <p>Comparison of centralized vs. distributed approaches to solving synchronization problems</p>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-number">5</div>
+                            <h4>Fairness and Starvation</h4>
+                            <p>Understanding the difference between deadlock-free and starvation-free solutions</p>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-number">6</div>
+                            <h4>Real-World Application</h4>
+                            <p>Ability to apply these concepts to real-world systems like databases, networks, and operating systems</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="real-world-impact">
+                    <h3>How This Helps in OS Concepts and Real-World Systems</h3>
+                    <div class="impact-cards">
+                        <div class="impact-card">
+                            <h4>🎓 Academic Foundation</h4>
+                            <p>Provides hands-on experience with theoretical concepts taught in Operating Systems courses</p>
+                        </div>
+                        <div class="impact-card">
+                            <h4>💼 Industry Relevance</h4>
+                            <p>Directly applicable to designing concurrent systems, database transactions, and distributed applications</p>
+                        </div>
+                        <div class="impact-card">
+                            <h4>🔍 Problem-Solving Skills</h4>
+                            <p>Develops critical thinking for analyzing and solving complex synchronization challenges</p>
+                        </div>
+                        <div class="impact-card">
+                            <h4>⚡ Performance Optimization</h4>
+                            <p>Understanding trade-offs between simplicity, fairness, and performance in concurrent systems</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Academic Project</h3>
+                    <p>Operating Systems Mini Project</p>
+                    <p class="disclaimer">
+                        This project is created for educational purposes as part of an Operating Systems course. 
+                        It demonstrates classical synchronization problems and their solutions.
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h3>Project Details</h3>
+                    <ul>
+                        <li>Course: Operating Systems</li>
+                        <li>Topic: Process Synchronization</li>
+                        <li>Focus: Deadlock & Starvation Prevention</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Technologies Used</h3>
+                    <ul>
+                        <li>Multithreading</li>
+                        <li>Mutex Locks</li>
+                        <li>Condition Variables</li>
+                        <li>Distributed Algorithms</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Dining Philosophers Project. Academic Use Only.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
